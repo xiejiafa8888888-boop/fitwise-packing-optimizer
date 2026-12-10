@@ -1,0 +1,78 @@
+{
+  "name": "fitwise-packing-optimizer",
+  "version": "1.0.1",
+  "description": "Fitwise 外贸装箱与整柜规划工具",
+  "main": "electron/main.js",
+  "author": "Fitwise",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "server": "node server/index.js",
+    "test:server": "node server/test-api.js",
+    "build:win": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows.ps1",
+    "build:msix": "node scripts/build-msix.js",
+    "build:unpacked": "electron-builder --win --x64 --dir",
+    "build:portable": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.fitwise.packing",
+    "productName": "Fitwise 装箱优化器",
+    "electronDist": "node_modules/electron/dist",
+    "artifactName": "Fitwise-${version}-${arch}.${ext}",
+    "asar": true,
+    "npmRebuild": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "index.html",
+      "app.js",
+      "styles.css",
+      "solver.js",
+      "README.md",
+      "electron/**/*",
+      "server/**/*",
+      "admin/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Fitwise 装箱优化器",
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "language": "2052"
+    },
+    "portable": {
+      "artifactName": "Fitwise-Portable-${version}-${arch}.${ext}"
+    }
+  }
+}

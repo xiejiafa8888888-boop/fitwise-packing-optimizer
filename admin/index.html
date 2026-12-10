@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f5f3">
+  <title>Fitwise 管理后台</title>
+  <link rel="stylesheet" href="/admin/styles.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <section class="auth-view" id="authView">
+      <div class="auth-brand">
+        <span class="brand-mark">F</span>
+        <div>
+          <strong>Fitwise</strong>
+          <small>LOCAL SERVICE ADMIN</small>
+        </div>
+      </div>
+      <div class="auth-card">
+        <p class="eyebrow">ADMIN CONSOLE</p>
+        <h1 id="authTitle">管理员登录</h1>
+        <p class="auth-copy" id="authCopy">管理方案记录、柜型参数与客户端默认值。</p>
+        <form id="authForm">
+          <label>
+            <span>管理员密码</span>
+            <input id="adminPassword" type="password" minlength="8" maxlength="128" autocomplete="current-password" required>
+          </label>
+          <label id="confirmPasswordGroup" hidden>
+            <span>再次输入密码</span>
+            <input id="adminPasswordConfirm" type="password" minlength="8" maxlength="128" autocomplete="new-password">
+          </label>
+          <button class="primary-button" id="authSubmit" type="submit">登录后台</button>
+          <p class="form-error" id="authError" role="alert"></p>
+        </form>
+      </div>
+      <p class="auth-footnote">本地服务 · 管理员密码首次设置后不可在此页面重置</p>
+    </section>
+
+    <section class="app-view" id="appView" hidden>
+      <header class="admin-header">
+        <a class="admin-brand" href="/admin">
+          <span class="brand-mark">F</span>
+          <div>
+            <strong>Fitwise</strong>
+            <small>管理后台</small>
+          </div>
+        </a>
+        <nav class="admin-nav" aria-label="管理导航">
+          <button class="is-active" type="button" data-view="plans">方案记录</button>
+          <button type="button" data-view="settings">参数配置</button>
+        </nav>
+        <div class="header-actions">
+          <button class="ghost-button" id="refreshButton" type="button">刷新数据</button>
+          <button class="ghost-button" id="exportButton" type="button">导出 JSON</button>
+          <button class="ghost-button" id="logoutButton" type="button">退出</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="view-section" id="plansView">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">OPERATIONS OVERVIEW</p>
+              <h1>装箱方案记录</h1>
+              <p>查看客户端同步方案、装载结果和柜型组合。</p>
+            </div>
+            <div class="connection-state"><span></span>本地服务已连接</div>
+          </div>
+
+          <div class="stats-grid">
+            <article><span>方案总数</span><strong id="statPlans">—</strong><p>累计保存记录</p></article>
+            <article><span>平均单箱件数</span><strong id="statPieces">—</strong><p>件 / 外箱</p></article>
+            <article><span>客户端数量</span><strong id="statDevices">—</strong><p>已连接设备</p></article>
+            <article><span>最近保存</span><strong id="statLatest">—</strong><p>北京时间</p></article>
+          </div>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">RECENT PLANS</p>
+                <h2>最近方案</h2>
+              </div>
+              <span class="record-count" id="recordCount">0 条记录</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>方案</th>
+                    <th>外箱尺寸</th>
+                    <th class="align-right">每箱件数</th>
+                    <th>柜型组合</th>
+                    <th>保存时间</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="plansTable"></tbody>
+              </table>
+            </div>
+            <div class="empty-state" id="plansEmpty" hidden>
+              <strong>还没有方案记录</strong>
+              <p>从 Fitwise 客户端保存一次方案后，将在这里出现。</p>
+            </div>
+          </section>
+        </section>
+
+        <section class="view-section" id="settingsView" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">SYSTEM DEFAULTS</p>
+              <h1>参数配置</h1>
+              <p>修改后会同步到新启动的客户端。</p>
+            </div>
+            <button class="primary-button" id="saveSettingsButton" type="button">保存全部配置</button>
+          </div>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">CARTON DEFAULTS</p>
+                <h2>客户端默认尺寸</h2>
+              </div>
+            </div>
+            <div class="settings-grid" id="defaultSettings"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">CONTAINER REFERENCE</p>
+                <h2>柜型参考参数</h2>
+              </div>
+              <span class="record-count">单位：mm / CBM / kg</span>
+            </div>
+            <div class="container-settings" id="containerSettings"></div>
+          </section>
+        </section>
+      </main>
+    </section>
+  </div>
+
+  <dialog id="planDialog" class="plan-dialog">
+    <div class="dialog-heading">
+      <div>
+        <p class="eyebrow">PLAN DETAIL</p>
+        <h2 id="planDialogTitle">方案详情</h2>
+      </div>
+      <button class="icon-button" id="closePlanDialog" type="button" aria-label="关闭">×</button>
+    </div>
+    <pre id="planDialogContent"></pre>
+  </dialog>
+
+  <div class="toast" id="adminToast" role="status" aria-live="polite"></div>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

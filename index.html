@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1014">
+  <meta name="description" content="外贸纸箱装箱优化器：计算外箱最多能装多少小箱，并可视化最佳摆法、体积利用率、整柜组合和柜次分配。">
+  <title>Fitwise 装箱优化器</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Fitwise 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" role="img">
+            <path d="M5 10.5 16 4l11 6.5v11L16 28 5 21.5z"></path>
+            <path d="m5 10.5 11 6.4 11-6.4M16 17v11"></path>
+            <path d="m11.5 7.2 10.9 6.3"></path>
+          </svg>
+        </span>
+        <span>
+          <strong>Fitwise</strong>
+          <small>装箱优化器</small>
+        </span>
+      </a>
+
+      <nav class="top-nav" aria-label="应用导航">
+        <a class="nav-item is-active" href="#calculator">装箱计算</a>
+        <a class="nav-item" href="#container">详细装柜</a>
+      </nav>
+
+      <div class="top-actions">
+        <button class="icon-button" id="historyButton" type="button" title="历史方案" aria-label="打开历史方案">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5M12 7v5l3 2"></path></svg>
+        </button>
+        <button class="icon-button" id="adminButton" type="button" title="管理后台" aria-label="打开管理后台" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"></path><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3v-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.09A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.15.37.37.7.65.98.28.28.62.5.98.65.35.15.73.23 1.12.23H23v4h-.85c-.8 0-1.55.42-1.95 1.1-.2.33-.32.7-.35 1.08z"></path></svg>
+        </button>
+        <button class="primary-button compact" id="printButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M7 14h10v7H7z"></path></svg>
+          打印方案
+        </button>
+      </div>
+    </header>
+
+    <main id="calculator">
+      <section class="intro">
+        <div>
+          <p class="eyebrow"><span></span> PACK SMARTER, SHIP LIGHTER</p>
+          <h1>一个外箱，<br><em>究竟能装多少？</em></h1>
+          <p class="intro-copy">深度搜索混合摆法，输出逐层装柜、柜型组合与柜次分配，结果实时可视化。</p>
+        </div>
+        <div class="intro-actions">
+          <button class="secondary-button" id="loadExampleButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg>
+            载入示例
+          </button>
+          <button class="ghost-button" id="resetButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg>
+            重置
+          </button>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <div class="control-column">
+        <aside class="control-card" aria-label="装箱参数">
+          <div class="card-heading">
+            <div>
+              <p class="section-kicker">01 / 尺寸参数</p>
+              <h2>箱子尺寸</h2>
+            </div>
+            <label class="unit-control" for="unitSelect">
+              <span>单位</span>
+              <select id="unitSelect">
+                <option value="mm">mm</option>
+                <option value="cm">cm</option>
+                <option value="in">in</option>
+              </select>
+            </label>
+          </div>
+
+          <fieldset class="dimension-group">
+            <legend>
+              <span class="legend-icon outer-icon" aria-hidden="true"></span>
+              外箱尺寸
+            </legend>
+            <div class="dimension-grid">
+              <label>
+                <span>长 L</span>
+                <span class="input-wrap">
+                  <input id="outerL" type="number" min="0.1" step="0.1" value="600" inputmode="decimal" aria-label="外箱长度">
+                  <small data-unit-label>mm</small>
+                </span>
+              </label>
+              <label>
+                <span>宽 W</span>
+                <span class="input-wrap">
+                  <input id="outerW" type="number" min="0.1" step="0.1" value="400" inputmode="decimal" aria-label="外箱宽度">
+                  <small data-unit-label>mm</small>
+                </span>
+              </label>
+              <label>
+                <span>高 H</span>
+                <span class="input-wrap">
+                  <input id="outerH" type="number" min="0.1" step="0.1" value="400" inputmode="decimal" aria-label="外箱高度">
+                  <small data-unit-label>mm</small>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="dimension-group">
+            <legend>
+              <span class="legend-icon inner-icon" aria-hidden="true"></span>
+              小箱尺寸
+            </legend>
+            <div class="dimension-grid">
+              <label>
+                <span>长 l</span>
+                <span class="input-wrap">
+                  <input id="innerL" type="number" min="0.1" step="0.1" value="210" inputmode="decimal" aria-label="小箱长度">
+                  <small data-unit-label>mm</small>
+                </span>
+              </label>
+              <label>
+                <span>宽 w</span>
+                <span class="input-wrap">
+                  <input id="innerW" type="number" min="0.1" step="0.1" value="145" inputmode="decimal" aria-label="小箱宽度">
+                  <small data-unit-label>mm</small>
+                </span>
+              </label>
+              <label>
+                <span>高 h</span>
+                <span class="input-wrap">
+                  <input id="innerH" type="number" min="0.1" step="0.1" value="95" inputmode="decimal" aria-label="小箱高度">
+                  <small data-unit-label>mm</small>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="plain-fieldset">
+            <legend>允许旋转</legend>
+            <div class="segmented-control" id="rotationMode" role="radiogroup" aria-label="旋转规则">
+              <label>
+                <input type="radio" name="rotation" value="full" checked>
+                <span>自由旋转</span>
+              </label>
+              <label>
+                <input type="radio" name="rotation" value="upright">
+                <span>只能平放</span>
+              </label>
+              <label>
+                <input type="radio" name="rotation" value="fixed">
+                <span>方向固定</span>
+              </label>
+            </div>
+            <p class="field-help">自由旋转会尝试全部 6 种轴向；只能平放保留高度方向。</p>
+          </fieldset>
+
+          <details class="advanced-panel" open>
+            <summary>
+              <span>约束与重量</span>
+              <span class="summary-hint">选填</span>
+            </summary>
+            <div class="advanced-grid">
+              <label>
+                <span>装箱间隙</span>
+                <span class="input-wrap">
+                  <input id="gapInput" type="number" min="0" step="0.1" value="2" inputmode="decimal">
+                  <small data-unit-label>mm</small>
+                </span>
+              </label>
+              <label>
+                <span>小箱重量</span>
+                <span class="input-wrap">
+                  <input id="itemWeight" type="number" min="0" step="0.01" value="1.2" inputmode="decimal">
+                  <small>kg</small>
+                </span>
+              </label>
+              <label>
+                <span>外箱限重</span>
+                <span class="input-wrap">
+                  <input id="maxWeight" type="number" min="0" step="0.1" value="0" inputmode="decimal">
+                  <small>kg</small>
+                </span>
+              </label>
+              <label>
+                <span>空箱重量</span>
+                <span class="input-wrap">
+                  <input id="tareWeight" type="number" min="0" step="0.1" value="0.8" inputmode="decimal">
+                  <small>kg</small>
+                </span>
+              </label>
+            </div>
+            <p class="field-help">外箱限重填 0 表示不限制；重量只收窄最终件数，不改变几何搜索。</p>
+          </details>
+
+          <div class="solver-note">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <p><strong>深度空间搜索</strong><br>先校验全部朝向，再搜索三维混合分块；空间越紧，越优先寻找可装满的结构。</p>
+          </div>
+        </aside>
+
+        <section class="custom-carton-card" aria-label="定制外箱建议">
+          <div class="card-heading">
+            <div>
+              <p class="section-kicker">CUSTOM CARTON</p>
+              <h2>定制外箱建议</h2>
+            </div>
+            <span class="subtle-badge" id="customSuggestionBadge">均衡推荐</span>
+          </div>
+
+          <div class="suggestion-profile-tabs" id="customSuggestionTabs" role="tablist" aria-label="定制外箱策略">
+            <button type="button" role="tab" aria-selected="false" data-suggestion-profile="standard">标准件</button>
+            <button class="is-active" type="button" role="tab" aria-selected="true" data-suggestion-profile="balanced">均衡推荐</button>
+            <button type="button" role="tab" aria-selected="false" data-suggestion-profile="max">极限装载</button>
+          </div>
+
+          <div class="suggested-dimensions">
+            <span>建议外箱 L × W × H</span>
+            <strong id="customSuggestionDimensions">等待计算</strong>
+            <small id="customSuggestionAllowance">含 5 mm 制箱余量</small>
+          </div>
+
+          <div class="suggestion-metrics">
+            <div>
+              <span>可装件数</span>
+              <strong id="customSuggestionPieces">—</strong>
+            </div>
+            <div>
+              <span>单箱总重</span>
+              <strong id="customSuggestionGross">—</strong>
+            </div>
+            <div>
+              <span>材积重</span>
+              <strong id="customSuggestionDimWeight">—</strong>
+            </div>
+            <div>
+              <span>物流属性</span>
+              <strong id="customSuggestionTier">—</strong>
+            </div>
+          </div>
+
+          <p class="suggestion-reason" id="customSuggestionReason">按小箱尺寸、重量、间隙和物流分段共同搜索。</p>
+
+          <div class="suggestion-footer">
+            <span id="customSuggestionDelta">等待当前方案</span>
+            <button class="primary-button compact" id="applyCustomSuggestion" type="button" disabled>应用建议尺寸</button>
+          </div>
+
+          <p class="suggestion-note">排序原则：先满足物流属性与重量约束，再最大化件数；件数相同时优先更低材积重和更小体积。</p>
+        </section>
+        </div>
+
+        <section class="results-panel" aria-label="装箱结果">
+          <div class="result-heading">
+            <div>
+              <p class="section-kicker">02 / 推荐方案</p>
+              <h2>已找到的最多装法</h2>
+            </div>
+            <div class="status-pill" id="solverStatus" aria-live="polite">
+              <span class="pulse-dot"></span>
+              <span id="solverStatusText">计算完成</span>
+            </div>
+          </div>
+
+          <div class="metric-grid" aria-live="polite">
+            <article class="metric-card metric-primary">
+              <div class="metric-label">
+                <span>每外箱可装</span>
+                <span class="metric-badge">推荐</span>
+              </div>
+              <div class="metric-value"><strong id="totalPieces">—</strong><span>件</span></div>
+              <p id="piecesContext">等待计算</p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-label"><span>体积利用率</span><span id="utilizationGrade">—</span></div>
+              <div class="metric-value"><strong id="utilizationValue">—</strong><span>%</span></div>
+              <div class="progress-track" aria-hidden="true"><span id="utilizationBar"></span></div>
+              <p id="voidContext">空隙 —</p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-label"><span>装箱后总重</span><span>含空箱</span></div>
+              <div class="metric-value"><strong id="grossWeight">—</strong><span>kg</span></div>
+              <p id="weightContext">限重 —</p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-label"><span>单箱外廓体积</span><span>CBM</span></div>
+              <div class="metric-value"><strong id="cartonVolume">—</strong><span>CBM</span></div>
+              <p id="cartonVolumeContext">按外箱外廓尺寸计算</p>
+            </article>
+          </div>
+
+          <div class="logistics-alert" id="logisticsAlert" data-tier="pending" aria-live="polite">
+            <div class="logistics-tier">
+              <span class="logistics-tier-badge" id="logisticsTierBadge">等待计算</span>
+              <div>
+                <strong id="logisticsTierTitle">物流尺寸提醒</strong>
+                <p id="logisticsTierReason">按单件外箱的实际重量、材积重和尺寸分段判断。</p>
+              </div>
+            </div>
+            <div class="logistics-values">
+              <div>
+                <span>材积重 / 6000</span>
+                <strong id="dimWeightValue">—</strong>
+              </div>
+              <div>
+                <span>计费重</span>
+                <strong id="chargeableWeightValue">—</strong>
+              </div>
+              <div>
+                <span>长 + 周长</span>
+                <strong id="lengthGirthValue">—</strong>
+              </div>
+            </div>
+            <p class="logistics-source">美国亚马逊 2026 尺寸分段参考；平台最终以实测重量、尺寸及所属项目规则为准。</p>
+          </div>
+
+          <article class="visual-card">
+            <div class="visual-toolbar">
+              <div>
+                <h3>装箱示意</h3>
+                <p id="arrangementSummary">—</p>
+              </div>
+              <div class="view-controls" aria-label="视图切换">
+                <button class="view-button is-active" type="button" data-view="iso">立体</button>
+                <button class="view-button" type="button" data-view="top">俯视</button>
+                <button class="view-button" type="button" data-view="front">正视</button>
+                <button class="view-button" type="button" data-view="side">侧视</button>
+                <button class="icon-button tiny" id="resetViewButton" type="button" title="重置视角" aria-label="重置三维视角">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg>
+                </button>
+              </div>
+            </div>
+            <div class="canvas-shell" id="canvasShell">
+              <canvas id="packingCanvas" aria-label="外箱内小箱的立体摆放示意图" tabindex="0"></canvas>
+              <div class="canvas-hint" id="canvasHint">拖动旋转 · 滚轮缩放</div>
+              <div class="canvas-empty" id="canvasEmpty" hidden>
+                <span>!</span>
+                <p>当前尺寸没有可放入的小箱</p>
+              </div>
+              <div class="orientation-legend" id="orientationLegend" aria-label="朝向图例"></div>
+            </div>
+          </article>
+
+          <div class="insights-grid">
+            <article class="info-card">
+              <div class="mini-heading">
+                <h3>装箱结构</h3>
+                <span id="planTypeBadge">—</span>
+              </div>
+              <div id="planBreakdown" class="plan-breakdown"></div>
+              <div class="dimension-fit" id="dimensionFit"></div>
+            </article>
+            <article class="info-card">
+              <div class="mini-heading">
+                <h3>操作建议</h3>
+                <span class="spark-icon" aria-hidden="true">✦</span>
+              </div>
+              <div id="recommendations" class="recommendation-list"></div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <section class="wide-card comparison-card">
+        <div class="card-heading">
+          <div>
+            <p class="section-kicker">03 / 备选方案</p>
+            <h2>摆法对比</h2>
+          </div>
+          <button class="text-button" id="downloadButton" type="button">
+            下载完整数据
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 20h16"></path></svg>
+          </button>
+        </div>
+        <div class="table-shell">
+          <table>
+            <thead>
+              <tr>
+                <th>方案</th>
+                <th>排列方式</th>
+                <th class="align-end">数量</th>
+                <th class="align-end">利用率</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="candidateTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="wide-card container-card" id="container">
+        <div class="card-heading">
+          <div>
+            <p class="section-kicker">04 / FULL CONTAINER PLAN</p>
+            <h2>详细装柜方案</h2>
+          </div>
+          <div class="container-heading-controls">
+            <label class="container-order-input">
+              <span>订单件数</span>
+              <span class="input-wrap">
+                <input id="orderQuantityPlanning" type="number" min="0" step="1" value="10000" inputmode="numeric">
+                <small>件</small>
+              </span>
+            </label>
+            <div class="container-select-wrap">
+              <label for="containerType">查看柜型</label>
+              <select id="containerType">
+                <option value="20GP">20GP · 33.2 CBM</option>
+                <option value="40GP">40GP · 67.7 CBM</option>
+                <option value="40HQ" selected>40HQ · 76.4 CBM</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="container-overview">
+          <article class="container-mix-card">
+            <span>推荐柜型组合</span>
+            <strong id="containerMixSummary">等待计算</strong>
+            <p id="containerMixDetail">按柜数更少、理论余位更少自动组合。</p>
+          </article>
+          <article>
+            <span>预计总柜数</span>
+            <strong id="containersNeeded">—</strong>
+            <p>含尾柜</p>
+          </article>
+          <article>
+            <span>理论余位</span>
+            <strong><span id="containerWasteCapacity">—</span><span class="metric-unit">箱</span></strong>
+            <p id="containerRecommendationRule">柜数少优先，其次余位少</p>
+          </article>
+          <article>
+            <span>柜内装载体积</span>
+            <strong id="containerLoadedCbm">—</strong>
+            <p>CBM 外箱外廓</p>
+          </article>
+        </div>
+
+        <div class="container-allocation">
+          <div class="mini-heading">
+            <h3>柜次分配</h3>
+            <span id="containerAllocationSummary">等待计算</span>
+          </div>
+          <div id="containerAllocationList" class="container-allocation-list"></div>
+        </div>
+
+        <div class="table-shell container-comparison-shell">
+          <table class="container-comparison-table">
+            <thead>
+              <tr>
+                <th>柜型</th>
+                <th class="align-end">单柜可装</th>
+                <th class="align-end">本单需柜</th>
+                <th class="align-end">尾柜数量</th>
+                <th class="align-end">容积利用</th>
+                <th class="align-end">载重利用</th>
+                <th>复核</th>
+              </tr>
+            </thead>
+            <tbody id="containerComparisonTable"></tbody>
+          </table>
+        </div>
+
+        <div class="container-detail-grid">
+          <article class="container-scene-card">
+            <div class="visual-toolbar">
+              <div>
+                <h3 id="containerDetailTitle">40HQ 单柜装法</h3>
+                <p id="containerDetailSummary">等待计算</p>
+              </div>
+              <div class="view-controls" aria-label="装柜视图切换">
+                <button class="view-button is-active" type="button" data-container-view="iso">立体</button>
+                <button class="view-button" type="button" data-container-view="top">俯视</button>
+                <button class="view-button" type="button" data-container-view="front">正视</button>
+                <button class="view-button" type="button" data-container-view="side">侧视</button>
+              </div>
+            </div>
+            <div class="container-canvas-shell">
+              <canvas id="containerCanvas" aria-label="外箱在集装箱内的立体装载示意"></canvas>
+              <div class="canvas-hint" id="containerCanvasHint">拖动旋转 · 滚轮缩放</div>
+              <div class="orientation-legend" id="containerLegend"></div>
+            </div>
+          </article>
+
+          <article class="load-plan-card">
+            <div class="mini-heading">
+              <h3>装载分块与层序</h3>
+              <span id="containerPlanBadge">—</span>
+            </div>
+            <div id="containerLoadSequence" class="load-sequence"></div>
+            <div id="containerBlockList" class="container-block-list"></div>
+          </article>
+        </div>
+
+        <div class="container-note">
+          <h3 id="containerNoteTitle">按净内尺寸、柜门与载重联合校验</h3>
+          <p id="containerNoteText">柜型尺寸为常用规划口径；最终装载量需以船公司箱况、限重、柜门净尺寸和现场加固为准。</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Fitwise · 装箱优化工作台</p>
+      <p><span class="service-status" id="backendStatus"><i></i>离线模式</span> · 尺寸单位为 <span id="footerUnit">mm</span></p>
+    </footer>
+  </div>
+
+  <section id="printReport" class="print-report" aria-hidden="true"></section>
+
+  <dialog id="historyDialog" class="history-dialog">
+    <div class="dialog-heading">
+      <div>
+        <p class="section-kicker">LOCAL SNAPSHOTS</p>
+        <h2>历史方案</h2>
+      </div>
+      <button class="icon-button" id="closeHistoryButton" type="button" aria-label="关闭历史方案">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <div class="dialog-actions">
+      <button class="primary-button compact" id="saveScenarioButton" type="button">保存当前方案</button>
+      <span>只保存在这台电脑的浏览器中</span>
+    </div>
+    <div id="historyList" class="history-list"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="solver.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

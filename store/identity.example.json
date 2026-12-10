@@ -1,0 +1,7 @@
+{
+  "identityName": "PASTE_PACKAGE_IDENTITY_NAME_FROM_PARTNER_CENTER",
+  "publisher": "CN=PASTE_PUBLISHER_FROM_PARTNER_CENTER",
+  "publisherDisplayName": "PASTE_PUBLISHER_DISPLAY_NAME",
+  "displayName": "Fitwise 装箱优化器",
+  "applicationId": "FitwisePacking"
+}

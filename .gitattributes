@@ -1,0 +1,9 @@
+* text=auto
+
+*.ico binary
+*.png binary
+*.pdf binary
+*.exe binary
+*.zip binary
+*.appx binary
+*.msix binary
