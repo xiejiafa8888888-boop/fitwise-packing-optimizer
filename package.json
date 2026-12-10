@@ -37,6 +37,7 @@
       "README.md",
       "electron/**/*",
       "server/**/*",
+      "!server/test-api.js",
       "admin/**/*",
       "assets/**/*"
     ],
